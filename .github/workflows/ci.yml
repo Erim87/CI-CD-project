@@ -1,0 +1,16 @@
+name: CI-CD pipeline
+
+on:
+  workflow_dispatch: 
+  schedule:
+    - cron: "0 9 * * *"
+  push:
+    branches:
+      - main
+  pull_request:
+
+  jobs: 
+    build: 
+      runs-on: ubuntu-latest
+      name: build job
+       
