@@ -1,16 +1,60 @@
-name: CI-CD pipeline
+name: CI-CD Pipeline
 
 on:
-  workflow_dispatch: 
+  workflow_dispatch:
   schedule:
-    - cron: "0 9 * * *"
+    - cron: "0 8 * * *"
   push:
     branches:
       - main
   pull_request:
 
-  jobs: 
-    build: 
-      runs-on: ubuntu-latest
-      name: build job
-       
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    name: Build Job
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Echo user login
+        run: echo "Hello, ${{ github.actor }}"
+
+  test:
+    runs-on: ubuntu-latest
+    name: Cypress Test Job
+
+    container:
+      image: cypress/base:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Run Cypress tests
+        run: npx cypress run
+
+      - name: Upload Cypress videos
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-videos
+          path: cypress/videos/**/*.mp4
+          retention-days: 1
+
+      - name: Upload Cypress screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-screenshots
+          path: cypress/screenshots/**/*.png
+          retention-days: 1
